@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>鸡舍工作汇报记录表</title>
+
+  <!-- Element UI -->
+  <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+  <!-- QRCode.js -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <style>
+    /* ... 你原有的所有 CSS 样式保持不变 ... */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background: linear-gradient(135deg, #f9fafb 0%, #f0f4f8 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif;
+      color: #1e293b;
+      line-height: 1.6;
+      padding: 0;
+      margin: 0;
+    }
+
+    #app {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .page-title {
+      text-align: center;
+      color: #0f172a;
+      margin: 16px 0 20px;
+      font-size: 24px;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      padding-bottom: 10px;
+    }
+    .page-title::after {
+      content: '';
+      display: block;
+      width: 50px;
+      height: 3px;
+      background: #16a34a;
+      margin: 6px auto 0;
+      border-radius: 2px;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .status-cards {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      padding: 12px 16px;
+      min-width: 280px;
+    }
+
+    .status-card {
+      min-width: 80px;
+      padding: 8px;
+      text-align: center;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+
+    .card-number {
+      font-size: 20px;
+      font-weight: 800;
+      margin-top: 4px;
+      color: #0f172a;
+    }
+
+    .table-container {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      background: white;
+      margin-bottom: 20px;
+    }
+
+    .el-table th {
+      background-color: #16a34a !important;
+      color: white !important;
+      font-weight: 600;
+      padding: 10px 8px !important;
+    }
+
+    .el-table td {
+      padding: 12px 8px !important;
+      font-size: 16px;
+      min-height: 50px;
+    }
+
+    .floor-col {
+      background-color: #f0fdf4 !important;
+      color: #0d9488 !important;
+      font-weight: 600;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .table-info-bar {
+      display: flex;
+      gap: 16px;
+      margin: 16px 0;
+      font-size: 14px;
+      color: #475569;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .table-info-bar span {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .info-input .el-input__inner {
+      width: 120px !important;
+      height: 36px !important;
+      font-size: 15px !important;
+      padding: 0 12px !important;
+    }
+
+    .table-footer-tip {
+      font-size: 14px;
+      color: #64748b;
+      text-align: right;
+      margin-top: 8px;
+      opacity: 0.8;
+    }
+
+    /* 手机端适配 */
+    @media (max-width: 768px) {
+      .page-title { font-size: 20px; }
+      .section-title { font-size: 18px; }
+      .status-cards { flex-direction: column; align-items: stretch; }
+      .status-card { min-width: 100%; }
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .action-buttons { width: 100%; }
+      .table-info-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      .info-input .el-input__inner {
+        width: 100% !important;
+        height: 40px !important;
+      }
+    }
+
+    @media (max-width: 480px) {
+      #app { padding: 12px; }
+      .el-table th, .el-table td { padding: 10px 6px !important; font-size: 14px; }
+    }
+
+    /* 二维码样式 */
+    .qrcode-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 20px;
+    }
+    .qrcode-img {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px;
+      background: white;
+    }
+    .qrcode-url {
+      word-break: break-all;
+      text-align: center;
+      font-size: 14px;
+      color: #475569;
+      max-width: 300px;
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <h1 class="page-title" @click="openTitleDialog">{{ title || '点击设置标题' }}</h1>
+
+  <div class="toolbar">
+    <div class="action-buttons">
+      <!-- 新增二维码按钮 -->
+      <el-button type="warning" icon="el-icon-s-promotion" @click="generateQRCode" size="medium">
+        生成二维码
+      </el-button>
+      
+      <el-button type="success" icon="el-icon-document-checked" @click="exportToExcel" size="medium">
+        导出 Excel
+      </el-button>
+      <el-button type="primary" icon="el-icon-plus" @click="openAddDialog" size="medium">
+        新增记录
+      </el-button>
+      <template v-if="mode === 'dual'">
+        <el-button type="info" icon="el-icon-arrow-left" @click="backToSingle" size="medium">
+          返回通用表格
+        </el-button>
+        <el-button type="danger" icon="el-icon-delete" @click="clearAllData" size="medium">
+          一键清空全部
+        </el-button>
+      </template>
+      <template v-else>
+        <el-button type="info" icon="el-icon-office-building" @click="splitToDual" size="medium">
+          新增楼层
+        </el-button>
+      </template>
+    </div>
+
+    <!-- 状态统计卡片 -->
+    <div class="status-cards">
+      <div class="status-card">
+        <div>已完成</div>
+        <div class="card-number">{{ stats.completed }}</div>
+      </div>
+      <div class="status-card">
+        <div>进行中</div>
+        <div class="card-number">{{ stats.inProgress }}</div>
+      </div>
+      <div class="status-card">
+        <div>等待</div>
+        <div class="card-number">{{ stats.waiting }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通用表格模式 -->
+  <template v-if="mode === 'single'">
+    <div class="table-container">
+      <el-table
+        :data="singleTable"
+        border
+        style="width: 100%; min-width: 810px;"
+        table-layout="fixed"
+        @cell-click="handleCellClick('single', $event, arguments[1], arguments[2])"
+        :cell-class-name="getCellClassName"
+        :row-style="{ height: '50px' }"
+      >
+        <el-table-column prop="floor" label="层数" width="90" align="center" class-name="floor-col"></el-table-column>
+        <el-table-column
+          v-for="n in 10"
+          :key="n"
+          :label="`${n}面`"
+          :prop="`surface${n}`"
+          align="center"
+          :min-width="72"
+        >
+          <template slot-scope="scope">
+            <div v-if="scope.row[`surface${n}`] === '✅'" class="cell-content">
+              <i class="el-icon-success success-icon"></i>
+            </div>
+            <div v-else-if="scope.row[`surface${n}`]" class="cell-content">
+              {{ scope.row[`surface${n}`] }}
+            </div>
+            <span v-else>&nbsp;</span>
+          </template>
+        </el-table-column>
+      </el-table>
+    </div>
+  </template>
+
+  <!-- 双表模式 -->
+  <template v-else>
+    <!-- 楼上 -->
+    <div class="section-header">
+      <h2 class="section-title">楼上</h2>
+      <div class="status-cards">
+        <div class="status-card">
+          <div>已完成</div>
+          <div class="card-number">{{ statsUp.completed }}</div>
+        </div>
+        <div class="status-card">
+          <div>进行中</div>
+          <div class="card-number">{{ statsUp.inProgress }}</div>
+        </div>
+        <div class="status-card">
+          <div>等待</div>
+          <div class="card-number">{{ statsUp.waiting }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <el-table
+        :data="tableDataUp"
+        border
+        style="width: 100%; min-width: 810px;"
+        table-layout="fixed"
+        @cell-click="handleCellClick('upstairs', $event, arguments[1], arguments[2])"
+        :cell-class-name="getCellClassName"
+        :row-style="{ height: '50px' }"
+      >
+        <el-table-column prop="floor" label="层数" width="90" align="center" class-name="floor-col"></el-table-column>
+        <el-table-column
+          v-for="n in 10"
+          :key="n"
+          :label="`${n}面`"
+          :prop="`surface${n}`"
+          align="center"
+          :min-width="72"
+        >
+          <template slot-scope="scope">
+            <div v-if="scope.row[`surface${n}`] === '✅'" class="cell-content">
+              <i class="el-icon-success success-icon"></i>
+            </div>
+            <div v-else-if="scope.row[`surface${n}`]" class="cell-content">
+              {{ scope.row[`surface${n}`] }}
+            </div>
+            <span v-else>&nbsp;</span>
+          </template>
+        </el-table-column>
+      </el-table>
+    </div>
+
+    <!-- 楼下 -->
+    <div class="section-header">
+      <h2 class="section-title">楼下</h2>
+      <div class="status-cards">
+        <div class="status-card">
+          <div>已完成</div>
+          <div class="card-number">{{ statsDown.completed }}</div>
+        </div>
+        <div class="status-card">
+          <div>进行中</div>
+          <div class="card-number">{{ statsDown.inProgress }}</div>
+        </div>
+        <div class="status-card">
+          <div>等待</div>
+          <div class="card-number">{{ statsDown.waiting }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <el-table
+        :data="tableDataDown"
+        border
+        style="width: 100%; min-width: 810px;"
+        table-layout="fixed"
+        @cell-click="handleCellClick('downstairs', $event, arguments[1], arguments[2])"
+        :cell-class-name="getCellClassName"
+        :row-style="{ height: '50px' }"
+      >
+        <el-table-column prop="floor" label="层数" width="90" align="center" class-name="floor-col"></el-table-column>
+        <el-table-column
+          v-for="n in 10"
+          :key="n"
+          :label="`${n}面`"
+          :prop="`surface${n}`"
+          align="center"
+          :min-width="72"
+        >
+          <template slot-scope="scope">
+            <div v-if="scope.row[`surface${n}`] === '✅'" class="cell-content">
+              <i class="el-icon-success success-icon"></i>
+            </div>
+            <div v-else-if="scope.row[`surface${n}`]" class="cell-content">
+              {{ scope.row[`surface${n}`] }}
+            </div>
+            <span v-else>&nbsp;</span>
+          </template>
+        </el-table-column>
+      </el-table>
+    </div>
+  </template>
+
+  <div class="table-info-bar">
+    <span>日期：<strong>{{ formattedDate }}</strong></span>
+    <span>负责人：
+      <el-input
+        v-model="responsiblePerson"
+        size="small"
+        class="info-input"
+        placeholder="请输入"
+        @blur="saveToStorage"
+        @keyup.enter.native="saveToStorage"
+      ></el-input>
+    </span>
+  </div>
+
+  <div class="table-footer-tip">
+    <p>📌 点击单元格可清空内容，点击「新增记录」添加标记</p>
+  </div>
+
+  <!-- 编辑标题对话框 -->
+  <el-dialog
+    title="编辑标题"
+    :visible.sync="titleDialogVisible"
+    width="90%"
+    max-width="400px"
+    custom-class="mobile-dialog"
+  >
+    <el-input 
+      v-model="tempTitle" 
+      placeholder="请输入标题" 
+      size="large"
+      :autofocus="!isMobile"
+    ></el-input>
+    <span slot="footer" class="dialog-footer">
+      <el-button @click="titleDialogVisible = false">取消</el-button>
+      <el-button type="primary" @click="saveTitle">保存</el-button>
+    </span>
+  </el-dialog>
+
+  <!-- 新增记录对话框 -->
+  <el-dialog
+    title="新增记录"
+    :visible.sync="addDialogVisible"
+    width="90%"
+    max-width="420px"
+    custom-class="mobile-dialog"
+  >
+    <el-form :model="addForm" :rules="addRules" ref="addFormRef" label-width="70px" size="medium">
+      <el-form-item v-if="mode === 'dual'" label="位置" prop="location">
+        <el-radio-group v-model="addForm.location">
+          <el-radio label="upstairs">楼上</el-radio>
+          <el-radio label="downstairs">楼下</el-radio>
+        </el-radio-group>
+      </el-form-item>
+      <el-form-item label="层数" prop="floor">
+        <el-select v-model="addForm.floor" placeholder="选择层数" style="width: 100%;">
+          <el-option label="1层" :value="1"></el-option>
+          <el-option label="2层" :value="2"></el-option>
+          <el-option label="3层" :value="3"></el-option>
+          <el-option label="4层" :value="4"></el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="面数" prop="surface">
+        <el-select v-model="addForm.surface" placeholder="选择面" style="width: 100%;">
+          <el-option v-for="i in 10" :key="i" :label="i + '面'" :value="i"></el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="类型" prop="type">
+        <el-radio-group v-model="addForm.type">
+          <el-radio label="check">✔ 标记完成</el-radio>
+          <el-radio label="text">📝 补充说明</el-radio>
+        </el-radio-group>
+      </el-form-item>
+      <el-form-item v-if="addForm.type === 'text'" label="内容" prop="text">
+        <el-input v-model="addForm.text" placeholder="如：组数、空笼等"></el-input>
+      </el-form-item>
+    </el-form>
+    <span slot="footer" class="dialog-footer">
+      <el-button @click="addDialogVisible = false">取消</el-button>
+      <el-button type="primary" @click="submitAddForm">确定</el-button>
+    </span>
+  </el-dialog>
+
+  <!-- 二维码对话框 -->
+  <el-dialog
+    title="扫码打开本页面"
+    :visible.sync="qrDialogVisible"
+    width="90%"
+    max-width="320px"
+    custom-class="mobile-dialog"
+  >
+    <div class="qrcode-container">
+      <div id="qrcodeCanvas" class="qrcode-img"></div>
+      <div class="qrcode-url">{{ currentUrl }}</div>
+    </div>
+    <span slot="footer" class="dialog-footer">
+      <el-button type="primary" @click="copyUrl">复制链接</el-button>
+      <el-button @click="qrDialogVisible = false">关闭</el-button>
+    </span>
+  </el-dialog>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+<script src="https://unpkg.com/element-ui/lib/index.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<!-- QRCode 已在 head 中引入 -->
+
+<script>
+  // 创建初始表格：4层 → 3层 → 2层 → 1层（倒序）
+  function createInitialTable() {
+    return [
+      { floor: '4层', surface1: '', surface2: '', surface3: '', surface4: '', surface5: '', surface6: '', surface7: '', surface8: '', surface9: '', surface10: '' },
+      { floor: '3层', surface1: '', surface2: '', surface3: '', surface4: '', surface5: '', surface6: '', surface7: '', surface8: '', surface9: '', surface10: '' },
+      { floor: '2层', surface1: '', surface2: '', surface3: '', surface4: '', surface5: '', surface6: '', surface7: '', surface8: '', surface9: '', surface10: '' },
+      { floor: '1层', surface1: '', surface2: '', surface3: '', surface4: '', surface5: '', surface6: '', surface7: '', surface8: '', surface9: '', surface10: '' }
+    ];
+  }
+
+  new Vue({
+    el: '#app',
+    data() {
+      const ua = navigator.userAgent;
+      return {
+        mode: 'single',
+        title: '',
+        tempTitle: '',
+        titleDialogVisible: false,
+        addDialogVisible: false,
+        qrDialogVisible: false,
+        responsiblePerson: '',
+        isMobile: /Android|iPhone|iPad/i.test(ua),
+        addForm: { location: 'upstairs', floor: '', surface: '', type: 'check', text: '' },
+        addRules: {
+          floor: [{ required: true, message: '请选择层数', trigger: 'change' }],
+          surface: [{ required: true, message: '请选择面', trigger: 'change' }],
+          text: [{ required: true, message: '请输入内容', trigger: 'blur' }]
+        },
+        singleTable: createInitialTable(),
+        tableDataUp: createInitialTable(),
+        tableDataDown: createInitialTable(),
+        currentUrl: ''
+      };
+    },
+    computed: {
+      stats() {
+        if (this.mode === 'single') return this.calculateStats(this.singleTable);
+        return { completed: this.statsUp.completed + this.statsDown.completed, inProgress: this.statsUp.inProgress + this.statsDown.inProgress, waiting: 80 - this.statsUp.completed - this.statsUp.inProgress - this.statsDown.completed - this.statsDown.inProgress };
+      },
+      statsUp() {
+        return this.calculateStats(this.tableDataUp);
+      },
+      statsDown() {
+        return this.calculateStats(this.tableDataDown);
+      },
+      formattedDate() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      }
+    },
+    methods: {
+      calculateStats(table) {
+        let completed = 0, inProgress = 0;
+        table.forEach(row => {
+          Object.keys(row).forEach(key => {
+            if (key.startsWith('surface')) {
+              const val = row[key];
+              if (val === '✅') completed++;
+              else if (val) inProgress++;
+            }
+          });
+        });
+        return { completed, inProgress, waiting: 40 - completed - inProgress };
+      },
+
+      saveToStorage() {
+        localStorage.setItem('chickenHouseV3', JSON.stringify({
+          mode: this.mode,
+          title: this.title,
+          responsiblePerson: this.responsiblePerson.trim(),
+          singleTable: this.singleTable,
+          tableDataUp: this.tableDataUp,
+          tableDataDown: this.tableDataDown
+        }));
+      },
+      loadFromStorage() {
+        const saved = localStorage.getItem('chickenHouseV3');
+        if (saved) {
+          try {
+            const data = JSON.parse(saved);
+            this.mode = data.mode || 'single';
+            this.title = data.title || '';
+            this.responsiblePerson = data.responsiblePerson || '';
+            if (Array.isArray(data.singleTable)) this.singleTable = data.singleTable;
+            if (Array.isArray(data.tableDataUp)) this.tableDataUp = data.tableDataUp;
+            if (Array.isArray(data.tableDataDown)) this.tableDataDown = data.tableDataDown;
+          } catch (e) { console.warn('Load failed'); }
+        }
+      },
+
+      // ✅ 修复：清空 singleTable
+      splitToDual() {
+        this.$confirm('此操作会清空数据，未截图或导出Excel请点取消！', '警告', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }).then(() => {
+          this.singleTable = createInitialTable(); // 👈 关键修复
+          this.tableDataUp = createInitialTable();
+          this.tableDataDown = createInitialTable();
+          this.mode = 'dual';
+          this.$message.success('已切换为双楼层模式');
+        }).catch(() => {
+          this.$message.info('已取消操作');
+        });
+      },
+
+      backToSingle() {
+        this.$confirm('此操作会清空数据，未截图或导出Excel请点取消！', '警告', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }).then(() => {
+          this.mode = 'single';
+          this.$message.info('已返回通用表格');
+        }).catch(() => {
+          this.$message.info('已取消操作');
+        });
+      },
+
+      openTitleDialog() {
+        this.tempTitle = this.title;
+        this.titleDialogVisible = true;
+      },
+      saveTitle() {
+        this.title = this.tempTitle.trim();
+        this.titleDialogVisible = false;
+      },
+
+      openAddDialog() {
+        this.addForm = {
+          location: this.mode === 'dual' ? 'upstairs' : 'upstairs',
+          floor: '',
+          surface: '',
+          type: 'check',
+          text: ''
+        };
+        this.$refs.addFormRef?.clearValidate();
+        this.addDialogVisible = true;
+      },
+      submitAddForm() {
+        this.$refs.addFormRef.validate(valid => {
+          if (!valid) return;
+
+          let targetTable;
+          if (this.mode === 'single') {
+            targetTable = this.singleTable;
+          } else {
+            targetTable = this.addForm.location === 'upstairs' ? this.tableDataUp : this.tableDataDown;
+          }
+
+          const rowIndex = this.addForm.floor - 1;
+          const key = `surface${this.addForm.surface}`;
+          targetTable[rowIndex][key] = this.addForm.type === 'check' ? '✅' : (this.addForm.text.trim() || '');
+          this.addDialogVisible = false;
+          this.$message.success('记录已保存');
+        });
+      },
+
+      handleCellClick(modeType, row, column) {
+        if (column.property === 'floor' || !row[column.property]) return;
+        this.$confirm('确定要清空该单元格？', '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }).then(() => {
+          this.$set(row, column.property, '');
+          this.$message.success('已清空');
+        }).catch(() => {});
+      },
+
+      getCellClassName({ row, column }) {
+        if (column.property === 'floor') return '';
+        const value = row[column.property];
+        if (value && value !== '✅') return 'in-progress-cell';
+        return '';
+      },
+
+      exportToExcel() {
+        if (!this.title || this.title === '点击设置标题') {
+          this.$message.warning('请先设置标题！');
+          this.openTitleDialog();
+          return;
+        }
+        if (!this.responsiblePerson.trim()) {
+          this.$message.warning('请填写负责人！');
+          return;
+        }
+
+        const wsData = [];
+        wsData.push([this.title]);
+        wsData.push(['导出时间：', new Date().toLocaleString('zh-CN')]);
+        wsData.push(['日期：', this.formattedDate]);
+        wsData.push(['负责人：', this.responsiblePerson]);
+        wsData.push([]);
+
+        if (this.mode === 'single') {
+          wsData.push(['【通用记录】']);
+          wsData.push(['已完成:', this.stats.completed, '进行中:', this.stats.inProgress, '等待:', this.stats.waiting]);
+          wsData.push(['层数', ...Array.from({ length: 10 }, (_, i) => `${i + 1}面`)]);
+          this.singleTable.forEach(row => {
+            wsData.push([row.floor, ...Array.from({ length: 10 }, (_, i) => row[`surface${i + 1}`] || '')]);
+          });
+        } else {
+          wsData.push(['【楼上】']);
+          wsData.push(['已完成:', this.statsUp.completed, '进行中:', this.statsUp.inProgress, '等待:', this.statsUp.waiting]);
+          wsData.push(['层数', ...Array.from({ length: 10 }, (_, i) => `${i + 1}面`)]);
+          this.tableDataUp.forEach(row => {
+            wsData.push([row.floor, ...Array.from({ length: 10 }, (_, i) => row[`surface${i + 1}`] || '')]);
+          });
+          wsData.push([]);
+
+          wsData.push(['【楼下】']);
+          wsData.push(['已完成:', this.statsDown.completed, '进行中:', this.statsDown.inProgress, '等待:', this.statsDown.waiting]);
+          wsData.push(['层数', ...Array.from({ length: 10 }, (_, i) => `${i + 1}面`)]);
+          this.tableDataDown.forEach(row => {
+            wsData.push([row.floor, ...Array.from({ length: 10 }, (_, i) => row[`surface${i + 1}`] || '')]);
+          });
+        }
+
+        const ws = XLSX.utils.aoa_to_sheet(wsData);
+        ws['!cols'] = [{ wch: 12 }, ...Array(10).fill({ wch: 8 })];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, '鸡舍记录');
+        XLSX.writeFile(wb, `鸡舍记录_${new Date().toISOString().slice(0,10)}.xlsx`);
+      },
+
+      clearAllData() {
+        this.$confirm('清空所有数据？此操作不可恢复！', '警告', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }).then(() => {
+          this.title = '';
+          this.responsiblePerson = '';
+          this.singleTable = createInitialTable();
+          this.tableDataUp = createInitialTable();
+          this.tableDataDown = createInitialTable();
+          this.saveToStorage();
+          this.$message.success('已清空全部');
+        }).catch(() => {});
+      },
+
+      // ✅ 新增：生成二维码
+      generateQRCode() {
+        this.currentUrl = window.location.href;
+        this.qrDialogVisible = true;
+        this.$nextTick(() => {
+          // 清空旧 canvas
+          const container = document.getElementById('qrcodeCanvas');
+          container.innerHTML = '';
+          // 生成新二维码
+          QRCode.toCanvas(container, this.currentUrl, {
+            width: 200,
+            margin: 2
+          }, (error) => {
+            if (error) console.error(error);
+          });
+        });
+      },
+
+      copyUrl() {
+        navigator.clipboard.writeText(this.currentUrl).then(() => {
+          this.$message.success('链接已复制');
+        }).catch(() => {
+          this.$message.error('复制失败，请手动复制');
+        });
+      }
+    },
+    mounted() {
+      this.loadFromStorage();
+    },
+    watch: {
+      mode() { this.saveToStorage(); },
+      title() { this.saveToStorage(); },
+      responsiblePerson() { this.saveToStorage(); },
+      singleTable: { handler() { this.saveToStorage(); }, deep: true },
+      tableDataUp: { handler() { this.saveToStorage(); }, deep: true },
+      tableDataDown: { handler() { this.saveToStorage(); }, deep: true }
+    }
+  });
+</script>
+
+<style>
+  .mobile-dialog .el-dialog {
+    border-radius: 16px !important;
+    overflow: hidden;
+    margin: 12px;
+    width: calc(100vw - 24px) !important;
+    max-width: none !important;
+  }
+  .mobile-dialog .el-dialog__header {
+    padding: 16px 20px !important;
+  }
+  .mobile-dialog .el-dialog__body {
+    padding: 12px 20px !important;
+  }
+  .mobile-dialog .el-input__inner,
+  .mobile-dialog .el-select-dropdown__item {
+    font-size: 16px !important;
+    height: 44px !important;
+  }
+  .mobile-dialog .el-radio {
+    margin-right: 0 !important;
+    padding: 10px 14px !important;
+    border: 1px solid #dcdfe6;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+  }
+  .mobile-dialog .el-radio.is-checked {
+    border-color: #16a34a;
+    background-color: #f0fdf4;
+  }
+</style>
+</body>
+</html>
